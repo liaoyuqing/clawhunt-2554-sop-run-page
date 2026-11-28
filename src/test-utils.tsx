@@ -3,14 +3,26 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { SopRunPage } from './pages/SopRunPage';
 import type { Viewer } from './types';
 import { VIEWERS } from './mock/data';
+import { mockSignIn } from './mock/service';
 
-export function renderRunPage(options: { runId: string; taskId?: string; viewer: Viewer }): ReturnType<typeof render> {
+export interface RenderOptions {
+  runId: string;
+  taskId?: string;
+  viewer: Viewer;
+}
+
+/**
+ * 渲染页面。身份通过 mock 服务的登录接口注入（等价于后端会话），
+ * 不通过组件属性传入 —— 页面本身没有接收身份的参数。
+ */
+export function renderRunPage(options: RenderOptions): ReturnType<typeof render> {
   const { runId, taskId, viewer } = options;
+  mockSignIn(viewer.id);
   const path = taskId ? `/sop/runs/${runId}?task=${taskId}` : `/sop/runs/${runId}`;
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/sop/runs/:runId" element={<SopRunPage viewerOverride={viewer} />} />
+        <Route path="/sop/runs/:runId" element={<SopRunPage />} />
       </Routes>
     </MemoryRouter>,
   );

@@ -39,6 +39,27 @@ body {
   color: var(--text-soft);
   font-size: 12px;
   margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page__demo-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.page__demo-account__label {
+  white-space: nowrap;
+}
+
+.page__demo-account .t-select {
+  width: 200px;
 }
 
 .page--loading,

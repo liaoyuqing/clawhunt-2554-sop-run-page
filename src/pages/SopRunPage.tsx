@@ -1,35 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Loading, MessagePlugin } from 'tdesign-react';
+import { Loading, MessagePlugin, Select } from 'tdesign-react';
 import type { SopRun, Viewer } from '../types';
 import { RunHeader } from '../components/RunHeader';
 import { StepList } from '../components/StepList';
 import { StepDetail } from '../components/StepDetail';
 import { computeProgress, resolveCurrentStep, stepOrdinal } from '../utils/progress';
 import { isReadOnly, readOnlyReason } from '../utils/permissions';
-import { completeStep, fetchRunDetail, fetchViewer, startStep, toggleChecklistItem } from '../mock/service';
+import {
+  completeStep,
+  fetchRunDetail,
+  listMockAccounts,
+  mockSignIn,
+  startStep,
+  toggleChecklistItem,
+} from '../mock/service';
 
-export interface SopRunPageProps {
-  /** 测试与截图脚本可注入身份，绕过 mock 登录态；真实环境不传。 */
-  viewerOverride?: Viewer;
-}
-
-export function SopRunPage({ viewerOverride }: SopRunPageProps) {
+/**
+ * SOP 实例执行页。
+ *
+ * 页面不接收任何身份参数，也不从 URL / 本地存储读取角色：当前用户与可写性由服务层给出，
+ * 页面上的按钮禁用只是体验层，真正的权限校验在 src/mock/service.ts 的 authorizeWrite 里。
+ */
+export function SopRunPage() {
   const { runId = '' } = useParams<{ runId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const taskParam = searchParams.get('task');
 
   const [run, setRun] = useState<SopRun | null>(null);
-  const [viewer, setViewer] = useState<Viewer | null>(viewerOverride ?? null);
+  const [viewer, setViewer] = useState<Viewer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const activeViewer = viewerOverride ?? (await fetchViewer());
-        const detail = await fetchRunDetail(runId, activeViewer);
+        const detail = await fetchRunDetail(runId);
         if (!alive) return;
         setViewer(detail.viewer);
         setRun(detail.run);
@@ -42,7 +50,7 @@ export function SopRunPage({ viewerOverride }: SopRunPageProps) {
     return () => {
       alive = false;
     };
-  }, [runId, viewerOverride]);
+  }, [runId, reloadToken]);
 
   const progress = useMemo(() => (run ? computeProgress(run) : null), [run]);
   const currentStep = useMemo(() => (run ? resolveCurrentStep(run, taskParam) : null), [run, taskParam]);
@@ -66,7 +74,7 @@ export function SopRunPage({ viewerOverride }: SopRunPageProps) {
   const handleToggleCheck = useCallback(
     async (itemId: string, checked: boolean) => {
       if (!run || !currentStep || readonly) return;
-      // 勾选不进入全局 busy：允许连续勾选多个检查项，状态以服务端返回为准。
+      // 勾选不进入全局 busy：允许连续勾选多个检查项，状态以服务层返回为准。
       try {
         const result = await toggleChecklistItem(run.id, currentStep.id, itemId, checked);
         setRun(result.run);
@@ -121,10 +129,25 @@ export function SopRunPage({ viewerOverride }: SopRunPageProps) {
     );
   }
 
+  const accounts = listMockAccounts();
+
   return (
     <div className="page" data-testid="sop-run-page" data-readonly={readonly}>
       <nav className="page__crumb" aria-label="面包屑">
-        知识库与 SOP 工作台 / SOP 执行 / {run.template.name}
+        <span>知识库与 SOP 工作台 / SOP 执行 / {run.template.name}</span>
+        <label className="page__demo-account">
+          <span className="page__demo-account__label">演示登录身份（仅 mock）</span>
+          <Select
+            size="small"
+            value={viewer?.id}
+            options={accounts.map((person) => ({ label: `${person.name} · ${person.title}`, value: person.id }))}
+            data-testid="demo-account-select"
+            onChange={(value) => {
+              mockSignIn(String(value));
+              setReloadToken((token) => token + 1);
+            }}
+          />
+        </label>
       </nav>
       <RunHeader run={run} progress={progress} />
       <main className="page__body">

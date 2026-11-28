@@ -4,8 +4,8 @@
 
 ## AC1 三种状态截图
 
-state=in_progress   route=/sop/runs/run-1001?task=step-202   file=docs/screenshots/01-in-progress.png   bytes=137156
-  template=会员企业入驻服务 SOP  version=v2.3.0  run_status=执行中
+state=in_progress   route=/sop/runs/run-1001?task=step-202   file=docs/screenshots/01-in-progress.png   bytes=139599
+  login=林澄（执行人，默认）  template=会员企业入驻服务 SOP  version=v2.3.0  run_status=执行中
   object=岚屿智能装备（虚构）  owner=闻笙  object_category=会员企业
   progress=已完成 4 / 总数 10  percent=40%
   legend=完成 3 / 跳过 1 / 进行中 1 / 受阻 1 / 取消 1 / 待办 3
@@ -13,19 +13,22 @@ state=in_progress   route=/sop/runs/run-1001?task=step-202   file=docs/screensho
   checklist=3 项（2 项带必填星号）  required_hint=还有 2 项必填检查项未勾选
   buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[enabled]
 
-state=readonly      route=/sop/runs/run-1001?task=step-202 (VITE_MOCK_VIEWER=outsider)  file=docs/screenshots/02-readonly.png   bytes=141998
-  viewer=许南  只读条=当前用户「许南」不是该 SOP 实例的执行人或被委托人，页面为只读状态，不可执行任何操作。
+state=readonly      route=/sop/runs/run-1001?task=step-202   file=docs/screenshots/02-readonly.png   bytes=145176
+  login=许南（财务专员，无实例权限；右上角演示登录身份下拉切换）
+  只读条=当前用户「许南」不是该 SOP 实例的执行人或被委托人，页面为只读状态，不可执行任何操作。
   buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[disabled]
   checklist=3 项全部 disabled  step_items=10 项全部 disabled
 
-state=completed     route=/sop/runs/run-1002   file=docs/screenshots/03-completed.png   bytes=97095
-  template=会员季度服务复盘 SOP  version=v1.8.2  run_status=已完成
+state=completed     route=/sop/runs/run-1002   file=docs/screenshots/03-completed.png   bytes=99741
+  login=林澄（执行人）  template=会员季度服务复盘 SOP  version=v1.8.2  run_status=已完成
   progress=已完成 6 / 总数 6  percent=100%
   legend=完成 5 / 跳过 1 / 进行中 0 / 受阻 0 / 取消 0 / 待办 0
   只读条=该 SOP 实例已全部完成，页面为只读状态。
   buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[disabled]
 
 ## AC2 非执行人打开时所有操作按钮不可用
+
+### 界面层
 
 test_file=src/pages/SopRunPage.readonly.test.tsx  cases=8  status=all passed
   - 无关用户打开进行中实例：页面标记 readonly，所有操作控件均不可用   assert=启用控件数 == 0，且已渲染控件数 >= 10
@@ -37,7 +40,20 @@ test_file=src/pages/SopRunPage.readonly.test.tsx  cases=8  status=all passed
   - 被委托人打开时控件可用（反向对照）
   - 已全部完成的实例对执行人也是只读（实例终态）
 
+### 服务层（绕过界面直接调写接口）
+
+test_file=src/mock/service.auth.test.ts  cases=10  status=all passed
+  - 非执行人 startStep            -> ApiError status=403
+  - 非执行人 toggleChecklistItem  -> status=403
+  - 非执行人 completeStep         -> status=403，且 step-202 仍为 in_progress（数据未被改动）
+  - 业务对象负责人写操作          -> status=403
+  - 未登录读/写                   -> status=401
+  - 已完成实例对执行人写操作      -> status=409
+  - 执行人、被委托人              -> 写操作成功（反向对照）
+
 ## AC3 必填检查项未勾选时「完成」按钮不可点
+
+### 界面层
 
 test_file=src/pages/SopRunPage.checklist.test.tsx  cases=6  status=all passed
   - 进行中步骤有两项必填未勾选时，「完成本步骤」不可点并给出提示
@@ -47,6 +63,12 @@ test_file=src/pages/SopRunPage.checklist.test.tsx  cases=6  status=all passed
   - 全部必填勾选后「完成本步骤」变为可点，点击后步骤完成且进度 4 -> 5
   - 未开始的待办步骤不能直接完成，只能先「开始」
 
+### 服务层
+
+test_file=src/mock/service.auth.test.ts
+  - 必填未勾选时 completeStep -> status=422
+  - 勾齐必填后 completeStep 成功，done 计数 3 -> 4
+
 ## 附加覆盖
 
 test_file=src/components/StatusIcon.test.tsx  cases=8   覆盖 待办/进行中/完成/跳过/受阻/取消 六态图标与文字
@@ -55,5 +77,5 @@ test_file=src/utils/permissions.test.ts       cases=7   覆盖执行人/被委�
 test_file=src/utils/sanitize.test.ts          cases=5   覆盖富文本白名单清洗
 test_file=src/pages/SopRunPage.render.test.tsx cases=8  覆盖顶部信息、阶段分组、六态图标、截止时间、?task= 定位、100% 进度
 
-total_test_files=7
-total_test_cases=52
+total_test_files=8
+total_test_cases=62

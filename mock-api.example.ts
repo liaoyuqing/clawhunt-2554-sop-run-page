@@ -23,12 +23,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 对接点 1：GET /api/v1/sop/runs/{runId} -> { run, viewer, serverTime } */
+/** 对接点 1：GET /api/v1/auth/session -> 服务端认定的当前登录人 */
+export function getSession() {
+  return request<HttpResult<unknown>>('/auth/session');
+}
+
+/** 对接点 2：GET /api/v1/sop/runs/{runId} -> { run, viewer, serverTime } */
 export function getRunDetail(runId: string) {
   return request<HttpResult<unknown>>(`/sop/runs/${encodeURIComponent(runId)}`);
 }
 
-/** 对接点 2：POST /api/v1/sop/runs/{runId}/steps/{stepId}/start */
+/** 对接点 3：POST /api/v1/sop/runs/{runId}/steps/{stepId}/start */
 export function startStep(runId: string, stepId: string) {
   return request<HttpResult<unknown>>(
     `/sop/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/start`,
@@ -36,7 +41,7 @@ export function startStep(runId: string, stepId: string) {
   );
 }
 
-/** 对接点 3：POST /api/v1/sop/runs/{runId}/steps/{stepId}/complete */
+/** 对接点 4：POST /api/v1/sop/runs/{runId}/steps/{stepId}/complete（必填未勾齐返回 422） */
 export function completeStep(runId: string, stepId: string) {
   return request<HttpResult<unknown>>(
     `/sop/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/complete`,
@@ -44,7 +49,7 @@ export function completeStep(runId: string, stepId: string) {
   );
 }
 
-/** 对接点 4：PATCH /api/v1/sop/runs/{runId}/steps/{stepId}/checklist/{itemId} */
+/** 对接点 5：PATCH /api/v1/sop/runs/{runId}/steps/{stepId}/checklist/{itemId} */
 export function toggleChecklistItem(runId: string, stepId: string, itemId: string, checked: boolean) {
   return request<HttpResult<unknown>>(
     `/sop/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/checklist/${encodeURIComponent(itemId)}`,
@@ -52,10 +57,16 @@ export function toggleChecklistItem(runId: string, stepId: string, itemId: strin
   );
 }
 
-/** 对接点 5：POST /api/v1/sop/runs/{runId}/steps/{stepId}/block（页面「标记受阻」按钮待接） */
+/** 对接点 6：POST /api/v1/sop/runs/{runId}/steps/{stepId}/block（页面「标记受阻」按钮待接） */
 export function blockStep(runId: string, stepId: string, reason: string) {
   return request<HttpResult<unknown>>(
     `/sop/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/block`,
     { method: 'POST', body: JSON.stringify({ reason }) },
   );
 }
+
+/**
+ * 写接口统一的错误语义，后端照此返回即可与前端提示对齐：
+ * 401 未登录 / 403 非执行人且非被委托人 / 404 实例或步骤不存在 /
+ * 409 实例已终态或步骤状态不允许 / 422 必填检查项未勾齐。
+ */

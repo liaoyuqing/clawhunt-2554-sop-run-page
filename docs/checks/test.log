@@ -1,0 +1,74 @@
+
+ RUN  v2.1.8 E:/AI接单/Clawhunt-2/delivery/work/2554/repo
+
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 执行人本人可操作
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 被委托人可操作
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 业务对象负责人不是执行人，页面只读
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 无关人员只读，且给出只读原因
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 未登录身份一律只读
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 执行人打开已完成的实例仍然只读
+ ✓ src/utils/permissions.test.ts > 执行人判定 > 移除被委托人后该用户即只读
+ ✓ src/utils/progress.test.ts > computeProgress 进度条计算 > 进行中实例：总数 10，已完成 = 完成 3 + 跳过 1 = 4，百分比四舍五入为 40%
+ ✓ src/utils/progress.test.ts > computeProgress 进度条计算 > 六种状态各自计数且合计等于总数
+ ✓ src/utils/progress.test.ts > computeProgress 进度条计算 > 全部完成实例：已完成 6 / 总数 6，百分比 100%
+ ✓ src/utils/progress.test.ts > computeProgress 进度条计算 > 跳过计入已完成，受阻与取消不计入
+ ✓ src/utils/progress.test.ts > computeProgress 进度条计算 > 空实例不除零，百分比为 0
+ ✓ src/utils/progress.test.ts > resolveCurrentStep 当前步骤定位 > 未指定 task 时定位到第一个进行中步骤
+ ✓ src/utils/progress.test.ts > resolveCurrentStep 当前步骤定位 > 指定 task 参数时精确定位该步骤
+ ✓ src/utils/progress.test.ts > resolveCurrentStep 当前步骤定位 > task 指向不存在的步骤时回退到第一个进行中步骤
+ ✓ src/utils/progress.test.ts > resolveCurrentStep 当前步骤定位 > 全部完成实例没有进行中步骤，回退到最后一个步骤
+ ✓ src/utils/progress.test.ts > resolveCurrentStep 当前步骤定位 > 步骤顺序号从 1 开始
+ ✓ src/utils/sanitize.test.ts > 富文本指引白名单清洗 > 保留排版类标签
+ ✓ src/utils/sanitize.test.ts > 富文本指引白名单清洗 > 剥离 script 标签与其内容
+ ✓ src/utils/sanitize.test.ts > 富文本指引白名单清洗 > 剥离事件属性与内联样式
+ ✓ src/utils/sanitize.test.ts > 富文本指引白名单清洗 > 剥离 iframe 与外部链接
+ ✓ src/utils/sanitize.test.ts > 富文本指引白名单清洗 > 空输入返回空串
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 todo 渲染图标与文字「待办」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 in_progress 渲染图标与文字「进行中」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 done 渲染图标与文字「完成」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 skipped 渲染图标与文字「跳过」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 blocked 渲染图标与文字「受阻」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 状态 cancelled 渲染图标与文字「取消」
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 六种状态图标与标签两两不同
+ ✓ src/components/StatusIcon.test.tsx > StatusIcon 六态渲染 > 关闭文字标签时只渲染图标
+stderr | src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 无关用户打开进行中实例：页面标记 readonly，所有操作控件均不可用
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 顶部显示模板名、版本号、业务对象名称与负责人
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 进行中步骤有两项必填未勾选时，「完成本步骤」不可点并给出提示
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 无关用户打开进行中实例：页面标记 readonly，所有操作控件均不可用 316ms
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 进行中步骤有两项必填未勾选时，「完成本步骤」不可点并给出提示 324ms
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 顶部显示模板名、版本号、业务对象名称与负责人 327ms
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 三个主操作按钮与全部检查项复选框逐一不可用
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 必填项带星号，非必填项不带星号
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 左侧步骤按阶段分组，共 4 个阶段 10 个步骤
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 左侧步骤覆盖六种状态，每种状态都有对应图标
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 只勾选一项必填时仍然不可点，提示剩余 1 项
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 每个步骤显示截止时间
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 只读态点击「完成」不会改动进度（服务端与前端都不响应）
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 只勾选非必填项时「完成」仍不可点
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 中间渲染富文本指引与检查项
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 只读态渲染只读提示条，文案说明当前用户不是执行人
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > ?task= 参数定位到指定步骤
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 全部完成的实例：进度 6/6 100%，按钮全禁用
+ ✓ src/pages/SopRunPage.render.test.tsx > 执行页渲染 > 不存在的实例给出错误页而不是白屏
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 业务对象负责人（非执行人）同样只读
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 全部必填勾选后「完成本步骤」变为可点，点击后步骤完成且进度 4 → 5
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 执行人打开同一实例时控件可用（反向对照，证明只读判定不是恒真）
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 未开始的待办步骤不能直接完成，只能先「开始」
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 被委托人打开时控件可用（反向对照）
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 已全部完成的实例对执行人也是只读（实例终态）
+
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+   Start at  21:20:19
+   Duration  30.12s (transform 12.49s, setup 3.08s, collect 74.76s, tests 2.21s, environment 6.57s, prepare 1.05s)
+
+TEST_EXIT=0

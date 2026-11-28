@@ -1,0 +1,25 @@
+=== npm install ===
+npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+INSTALL_EXIT=0
+=== npm test ===
+ ✓ src/pages/SopRunPage.checklist.test.tsx > AC3 必填检查项未勾选时「完成」按钮不可点 > 未开始的待办步骤不能直接完成，只能先「开始」
+ ✓ src/pages/SopRunPage.readonly.test.tsx > AC2 非执行人打开时页面只读 > 已全部完成的实例对执行人也是只读（实例终态）
+
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+   Start at  21:31:22
+   Duration  39.28s (transform 14.42s, setup 4.40s, collect 92.28s, tests 2.70s, environment 10.37s, prepare 2.51s)
+
+TEST_EXIT=0
+=== tsc --noEmit ===
+TSC_EXIT=0
+=== vite build ===
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.32 kB
+dist/assets/index-Cq0kFfpY.css   83.44 kB │ gzip:  9.86 kB
+dist/assets/index-C2qHHTeP.js   304.14 kB │ gzip: 98.40 kB
+✓ built in 39.14s
+BUILD_EXIT=0

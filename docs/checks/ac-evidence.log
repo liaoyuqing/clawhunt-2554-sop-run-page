@@ -1,0 +1,59 @@
+# AC 证据对照（机器可读）
+
+本文件把三条验收标准与测试用例、截图文件逐条对齐。数值与 docs/checks/test.log 一致，均来自真实运行。
+
+## AC1 三种状态截图
+
+state=in_progress   route=/sop/runs/run-1001?task=step-202   file=docs/screenshots/01-in-progress.png   bytes=137156
+  template=会员企业入驻服务 SOP  version=v2.3.0  run_status=执行中
+  object=岚屿智能装备（虚构）  owner=闻笙  object_category=会员企业
+  progress=已完成 4 / 总数 10  percent=40%
+  legend=完成 3 / 跳过 1 / 进行中 1 / 受阻 1 / 取消 1 / 待办 3
+  current_step=填写服务范围确认单  code=S2-2  due=2026-11-29 18:00
+  checklist=3 项（2 项带必填星号）  required_hint=还有 2 项必填检查项未勾选
+  buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[enabled]
+
+state=readonly      route=/sop/runs/run-1001?task=step-202 (VITE_MOCK_VIEWER=outsider)  file=docs/screenshots/02-readonly.png   bytes=141998
+  viewer=许南  只读条=当前用户「许南」不是该 SOP 实例的执行人或被委托人，页面为只读状态，不可执行任何操作。
+  buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[disabled]
+  checklist=3 项全部 disabled  step_items=10 项全部 disabled
+
+state=completed     route=/sop/runs/run-1002   file=docs/screenshots/03-completed.png   bytes=97095
+  template=会员季度服务复盘 SOP  version=v1.8.2  run_status=已完成
+  progress=已完成 6 / 总数 6  percent=100%
+  legend=完成 5 / 跳过 1 / 进行中 0 / 受阻 0 / 取消 0 / 待办 0
+  只读条=该 SOP 实例已全部完成，页面为只读状态。
+  buttons=开始[disabled] 完成本步骤[disabled] 标记受阻[disabled]
+
+## AC2 非执行人打开时所有操作按钮不可用
+
+test_file=src/pages/SopRunPage.readonly.test.tsx  cases=8  status=all passed
+  - 无关用户打开进行中实例：页面标记 readonly，所有操作控件均不可用   assert=启用控件数 == 0，且已渲染控件数 >= 10
+  - 三个主操作按钮与全部检查项复选框逐一不可用                        assert=start-button / complete-button / block-button + 3 个 checkbox 均 disabled
+  - 只读态点击「完成」不会改动进度                                    assert=进度仍为 4
+  - 只读态渲染只读提示条，文案说明当前用户不是执行人                   assert=提示条含 viewer 姓名
+  - 业务对象负责人（非执行人）同样只读
+  - 执行人打开同一实例时控件可用（反向对照）                           assert=block-step / select-step / toggle-check 可用；勾齐必填后 complete-step 转为可用
+  - 被委托人打开时控件可用（反向对照）
+  - 已全部完成的实例对执行人也是只读（实例终态）
+
+## AC3 必填检查项未勾选时「完成」按钮不可点
+
+test_file=src/pages/SopRunPage.checklist.test.tsx  cases=6  status=all passed
+  - 进行中步骤有两项必填未勾选时，「完成本步骤」不可点并给出提示
+  - 必填项带星号，非必填项不带星号
+  - 只勾选一项必填时仍然不可点，提示剩余 1 项
+  - 只勾选非必填项时「完成」仍不可点
+  - 全部必填勾选后「完成本步骤」变为可点，点击后步骤完成且进度 4 -> 5
+  - 未开始的待办步骤不能直接完成，只能先「开始」
+
+## 附加覆盖
+
+test_file=src/components/StatusIcon.test.tsx  cases=8   覆盖 待办/进行中/完成/跳过/受阻/取消 六态图标与文字
+test_file=src/utils/progress.test.ts          cases=10  覆盖进度计算、六态计数、跳过计入完成、空实例不除零
+test_file=src/utils/permissions.test.ts       cases=7   覆盖执行人/被委托人/负责人/无关人员/未登录/终态
+test_file=src/utils/sanitize.test.ts          cases=5   覆盖富文本白名单清洗
+test_file=src/pages/SopRunPage.render.test.tsx cases=8  覆盖顶部信息、阶段分组、六态图标、截止时间、?task= 定位、100% 进度
+
+total_test_files=7
+total_test_cases=52
